@@ -26,6 +26,10 @@ def build(base: str, nodes: list[dict]) -> list[str]:
         shutil.rmtree(path) if os.path.isdir(path) and not os.path.islink(path) else os.unlink(path)
     here, paths = base, []
     for n in nodes:
+        if n["name"] == "..":
+            here = os.path.dirname(here)
+            paths.append(here)
+            continue
         path = os.path.join(here, n["name"])
         paths.append(path)
         if n["type"] == "d":
@@ -37,6 +41,8 @@ def build(base: str, nodes: list[dict]) -> list[str]:
             with open(path, "w"):
                 pass
     for n, path in zip(nodes, paths, strict=True):
+        if n["name"] == "..":
+            continue
         os.chown(path, number(n["owner"]), number(n["group"]), follow_symlinks=False)
         if n["type"] != "l":
             os.chmod(path, n["mode"])
@@ -59,22 +65,6 @@ def by(who: dict, action: Callable[[], object]) -> bool:
         os.setgroups([])
 
 
-def named(base: str, nodes: list[dict]) -> list[str]:
-    """The names a user would type: through the links, if there are any."""
-    way, out, skip = base, [], None
-    for n in nodes:
-        if n["name"] == skip:
-            out.append(way)
-            skip = None
-            continue
-        path = os.path.join(way, n["name"])
-        out.append(path)
-        if n["type"] == "l":
-            skip = n["target"]
-        way = path
-    return out
-
-
 def ask(base: str, nodes: list[dict], who: dict, own: bool, fix: list[str] | None = None) -> dict:
     def fresh() -> list[str]:
         paths = build(base, nodes)
@@ -82,7 +72,7 @@ def ask(base: str, nodes: list[dict], who: dict, own: bool, fix: list[str] | Non
             subprocess.run(["sh", "-c", line.replace(" /", f" {base}/")], check=True)
         if own:
             for path, n in zip(paths, nodes, strict=True):
-                if n["type"] != "l":
+                if n["type"] != "l" and n["name"] != "..":
                     with suppress(OSError):
                         by(who, lambda p=path: os.chmod(p, os.stat(p).st_mode & 0o7777 | 0o700))
         return paths
@@ -92,7 +82,8 @@ def ask(base: str, nodes: list[dict], who: dict, own: bool, fix: list[str] | Non
         os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
 
     paths = fresh()
-    file = named(base, nodes)[-1]
+    # by its real path: a link that the kernel does not follow stops nobody from typing that
+    file = paths[-1]
     got = {
         "read": by(who, lambda: os.close(os.open(file, os.O_RDONLY))),
         "change": by(who, lambda: os.close(os.open(file, os.O_WRONLY))),
@@ -100,6 +91,8 @@ def ask(base: str, nodes: list[dict], who: dict, own: bool, fix: list[str] | Non
         "swap": False,
     }
     for i in range(len(nodes)):
+        if nodes[i]["name"] == "..":
+            continue
         paths = fresh()
         if by(who, lambda p=paths[i]: swap(p)):
             got["swap"] = True

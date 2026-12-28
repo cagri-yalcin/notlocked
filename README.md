@@ -44,16 +44,17 @@ It only looks. It opens nothing and changes nothing.
 | swap | the same on **any** folder on the way. A folder further down is renamed and a new one takes its name, with another file inside |
 | `chmod` | not now, but after a `chmod` on something they own |
 
-Two things that surprise people:
+Three things that surprise people:
 
 - The first class that fits decides. The owner of a `----r-----` file cannot read it, while the group can. The owner can change that with `chmod`.
+- A link in a closed folder closes nothing. The file can still be reached by its real path, so that is what the tool looks at.
 - In a folder with the sticky bit (`t`), such as `/tmp`, only the owner of a file, the owner of the folder and root can delete it. That is why `chmod +t` is often enough.
 
 ## How it is checked
 
 `bench/engine.mjs` makes random folders, links, owners and rights. `bench/real.py` builds each of them on a real disk, takes the place of a made-up user and really opens, deletes and renames. The Linux kernel answers, and the tool has to say the same.
 
-In the largest run that was 20,000 trees and 80,000 answers, with no difference. In 10,286 of the trees the user could swap the file. The commands that the tool printed were run in a real shell, and after them the user could not do it any more, in 10,286 of 10,286 cases.
+In the largest run that was 20,000 trees and 80,000 answers, with no difference. In 11,207 of the trees the user could swap the file. The commands that the tool printed were run in a real shell, and after them the user could not do it any more, in 11,207 of 11,207 cases.
 
 Every push does it again with new trees.
 

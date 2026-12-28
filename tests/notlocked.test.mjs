@@ -50,6 +50,14 @@ drwxr-xr-x root root   v1
   assert.equal(four(`drwxr-xr-x 20 root root 4096 Dec 28 20:00 /
 drwxrwxrwt 9 root root 4096 Dec  1  2025 /tmp
 -rw-r--r-- 1 web  web     5 2026-12-28 20:00 /tmp/x`, web), "yes yes yes yes");
+  // a link in a closed folder closes nothing: the real path is still there
+  const closed = `drwxr-xr-x root root /
+drwx------ bob root bob
+lrwxrwxrwx bob root x -> /srv/x
+drwxr-xr-x root root /
+drwxr-xr-x root root srv
+-rw-r--r-- root root x`;
+  assert.equal(four(closed, web), "yes no no no");
   for (const t of ["rwxr-xr-x", "rwsr-Sr-T", "---------"]) assert.equal(modeText(modeOf(t)), t);
 });
 

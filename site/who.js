@@ -78,22 +78,23 @@ function rights(node, who, own) {
   return (node.mode >> { owner: 6, group: 3, others: 0 }[role]) & 7;
 }
 
+const holds = (folder, path) => folder.type === "d" && (folder.path === "/" || path === folder.path || path.startsWith(`${folder.path}/`));
+
+// A link is only one way to a file. What counts is the real path, which anyone may type.
 function look(nodes, who, own) {
-  if (who.name === "root") return { read: true, change: true, swaps: nodes.map((_, i) => i).filter((i) => i && !["/", ".", ".."].includes(nodes[i].name)), blocked: null };
-  let here = null, blocked = null;
+  const root = who.name === "root", file = nodes.at(-1);
+  const shut = (path) => (root ? -1 : nodes.findIndex((n) => holds(n, path) && !(rights(n, who, own) & 1)));
   const swaps = [];
+  let here = null;
   for (const [i, node] of nodes.entries()) {
     if (here && !["/", ".", ".."].includes(node.name)) {
-      const wx = (rights(here, who, own) & 3) === 3;
-      if (wx && (!(here.mode & 0o1000) || node.owner === who.name || here.owner === who.name)) swaps.push(i);
+      const may = (rights(here, who, own) & 3) === 3 && (!(here.mode & 0o1000) || node.owner === who.name || here.owner === who.name);
+      if (root || (may && shut(here.path) < 0)) swaps.push(i);
     }
-    if (node.type === "d") {
-      here = node;
-      if (!(rights(node, who, own) & 1)) { blocked = i; break; }
-    }
+    if (node.type === "d") here = node;
   }
-  const file = rights(nodes.at(-1), who, own);
-  return { read: blocked === null && (file & 4) > 0, change: blocked === null && (file & 2) > 0, swaps, blocked };
+  const blocked = shut(file.path), r = root ? 6 : rights(file, who, own);
+  return { read: blocked < 0 && (r & 4) > 0, change: blocked < 0 && (r & 2) > 0, swaps, blocked: blocked < 0 ? null : blocked };
 }
 
 const parentOf = (nodes, i) => { while (nodes[--i].type !== "d"); return i; };

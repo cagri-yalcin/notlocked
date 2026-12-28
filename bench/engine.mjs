@@ -21,6 +21,8 @@ for (let i = 0; i < total; i++) {
   if (rnd() < 0.2) { const at = Math.floor(rnd() * nodes.length); nodes.splice(at, 0, { ...node("l", `l${at}`), target: nodes[at].name }); }
   if (rnd() < 0.15) nodes.push({ ...node("l", "current"), target: "file" });
   nodes.push(node("f", "file"));
+  // a link in another folder, which may be closed to the user
+  if (rnd() < 0.2) nodes.unshift(node("d", "home"), { ...node("l", "link"), target: `../${nodes[0].name}` }, { type: "d", name: "..", mode: 0o755, owner: "root", group: "root" });
   const who = { name: pick(USERS.slice(1)), groups: [...new Set([pick(GROUPS.slice(1)), ...(rnd() < 0.4 ? [pick(GROUPS.slice(1))] : [])])] };
   // through the parser, the way a person's listing comes in
   const top = "drwxr-xr-x root root /\n";
