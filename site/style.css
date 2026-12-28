@@ -2,7 +2,7 @@
 @font-face { font-family: "Azeret Mono"; src: url(fonts/azeret-mono.woff2) format("woff2"); font-weight: 100 900; font-display: swap }
 :root { --blue: #1d3fd1; --deep: #142c96; --card: #f3c475; --edge: #6b430a; --ink: #101a45; --red: #b3121f; --paper: #fff }
 * { box-sizing: border-box }
-body { margin: 0; background: var(--blue); color: #fff; font: 18px/1.55 "Instrument Sans", system-ui, sans-serif }
+body { margin: 0; overflow-wrap: anywhere; background: var(--blue); color: #fff; font: 18px/1.55 "Instrument Sans", system-ui, sans-serif }
 code, textarea, .path { font-family: "Azeret Mono", ui-monospace, monospace; letter-spacing: -.03em }
 code { font-size: .92em }
 header, main, footer { max-width: 1140px; margin: 0 auto; padding: 0 30px }
