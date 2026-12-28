@@ -1,0 +1,11 @@
+{
+  "name": "notlocked",
+  "version": "0.1.0",
+  "description": "Who can read, change, delete or swap a file on Linux, counting the folders above it.",
+  "type": "module",
+  "bin": { "notlocked": "bin/notlocked.mjs" },
+  "files": ["bin", "site/who.js"],
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}

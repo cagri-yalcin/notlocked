@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NotLocked: who can delete your read-only file?</title>
+<meta name="description" content="Paste what namei -l prints and see who can read, change, delete or swap a file on Linux, counting the folders above it, and how to stop it.">
+<meta property="og:title" content="chmod 444 does not stop people from deleting it">
+<meta property="og:description" content="On Linux the folder decides who can delete a file. See who that is.">
+<meta property="og:image" content="https://cagri-yalcin.github.io/notlocked/card.png">
+<meta property="og:url" content="https://cagri-yalcin.github.io/notlocked/">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M0 0h16v16H0z' fill='%231d3fd1'/%3E%3Cpath d='M2 4h5l1 2h6v7H2z' fill='%23f3c475'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+  <h1><code>chmod 444</code> does not stop people from deleting it</h1>
+  <p class="lead">On Linux the folder decides who can delete a file, not the file. Paste one listing and see who can read, change, delete or swap yours.</p>
+  </div>
+  <div id="folders" aria-hidden="true"></div>
+</header>
+<main>
+  <form id="ask">
+    <div>
+      <label for="listing">What <code>namei -l /path/to/file</code> prints</label>
+      <textarea id="listing" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off">f: /srv/shop/config.php
+drwxr-xr-x root   root     /
+drwxr-xr-x root   root     srv
+drwxrwxr-x deploy www-data shop
+-r--r--r-- root   root     config.php</textarea>
+    </div>
+    <div>
+      <label for="who">Someone in particular <span>(optional)</span></label>
+      <textarea id="who" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="whohelp" placeholder="ann: ann developers"></textarea>
+      <p id="whohelp">Paste what <code>id NAME</code> prints, or write “name: group group”.</p>
+      <p class="try">Or try
+        <button type="button" data-n="up">a folder further up</button>
+        <button type="button" data-n="tmp">a file in /tmp</button>
+        <button type="button" data-n="own">an owner without rights</button>
+      </p>
+    </div>
+  </form>
+  <noscript><p>This page works the answer out in your browser and needs JavaScript for it.</p></noscript>
+
+  <section aria-labelledby="answer">
+    <h2 id="answer" aria-live="polite"></h2>
+    <p id="more"></p>
+    <div id="list"></div>
+  </section>
+
+  <section aria-labelledby="four">
+    <h2 id="four">Which right does what?</h2>
+    <dl>
+      <div><dt>Read, change</dt><dd>The file's own <code>r</code> and <code>w</code>. Every folder on the way needs <code>x</code> as well.</dd></div>
+      <div><dt>Delete</dt><dd><code>w</code> and <code>x</code> on the folder the file is in. The rights of the file do not count.</dd></div>
+      <div><dt>Swap</dt><dd>The same two on any folder further up. The folder below it is renamed, and a new one with another file takes its name.</dd></div>
+      <div><dt>The sticky bit, <code>t</code></dt><dd>In such a folder a file can only be deleted by its owner, by the owner of the folder, or by root. <code>/tmp</code> works like this.</dd></div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="checked">
+    <h2 id="checked">Is this right?</h2>
+    <p>Random folders, owners and rights were made on a real disk, and made-up users really tried to open, delete and rename. This page has to give the same answers as the Linux kernel. <a href="https://github.com/cagri-yalcin/notlocked#how-it-is-checked">See how it is checked</a>, or use it <a href="https://github.com/cagri-yalcin/notlocked">on your server</a>.</p>
+  </section>
+</main>
+<footer><p>NotLocked is free and open source. Made by <a href="https://github.com/cagri-yalcin">İbrahim Çağrı Yalçın</a>. Nothing you paste leaves this page.</p></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
